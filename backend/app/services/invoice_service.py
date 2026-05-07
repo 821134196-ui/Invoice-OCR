@@ -229,8 +229,32 @@ class InvoiceService:
         statistic = result.scalar_one_or_none()
         
         if not statistic:
-            statistic = RecognitionStatistic(statistic_date=today_datetime)
+            statistic = RecognitionStatistic(
+                statistic_date=today_datetime,
+                total_recognitions=0,
+                successful_recognitions=0,
+                failed_recognitions=0,
+                total_fields=0,
+                correct_fields=0,
+                total_recognition_time_ms=0,
+                duplicates_found=0
+            )
             self.db.add(statistic)
+        else:
+            if statistic.total_recognitions is None:
+                statistic.total_recognitions = 0
+            if statistic.successful_recognitions is None:
+                statistic.successful_recognitions = 0
+            if statistic.failed_recognitions is None:
+                statistic.failed_recognitions = 0
+            if statistic.total_fields is None:
+                statistic.total_fields = 0
+            if statistic.correct_fields is None:
+                statistic.correct_fields = 0
+            if statistic.total_recognition_time_ms is None:
+                statistic.total_recognition_time_ms = 0
+            if statistic.duplicates_found is None:
+                statistic.duplicates_found = 0
         
         statistic.total_recognitions += 1
         

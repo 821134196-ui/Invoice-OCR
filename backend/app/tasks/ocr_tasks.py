@@ -4,7 +4,6 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Dict, List, Optional, Any
 from uuid import UUID
-from celery import shared_task
 from app.tasks.celery_app import celery_app
 from app.utils.regex_parser import invoice_parser
 from app.utils.amount_validator import amount_validator
@@ -167,7 +166,7 @@ def process_pdf_to_images(file_content: bytes) -> List[bytes]:
     return images if images else [file_content]
 
 
-@shared_task(bind=True, name="app.tasks.ocr_tasks.process_invoice_ocr")
+@celery_app.task(bind=True, name="app.tasks.ocr_tasks.process_invoice_ocr")
 def process_invoice_ocr(
     self,
     file_id: str,
