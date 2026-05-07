@@ -59,13 +59,17 @@ export const uploadApi = {
 
 export const invoiceApi = {
   getInvoices: async (params: FilterParams): Promise<InvoiceListResponse> => {
-    const response = await api.get('/invoices/', {
-      params: {
-        ...params,
-        minAmount: params.minAmount?.toString(),
-        maxAmount: params.maxAmount?.toString(),
-      },
-    })
+    const queryParams: Record<string, string> = {}
+    if (params.page !== undefined) queryParams.page = String(params.page)
+    if (params.pageSize !== undefined) queryParams.page_size = String(params.pageSize)
+    if (params.startDate) queryParams.start_date = params.startDate
+    if (params.endDate) queryParams.end_date = params.endDate
+    if (params.sellerTaxNumber) queryParams.seller_tax_number = params.sellerTaxNumber
+    if (params.minAmount !== undefined) queryParams.min_amount = String(params.minAmount)
+    if (params.maxAmount !== undefined) queryParams.max_amount = String(params.maxAmount)
+    if (params.isDuplicate !== undefined) queryParams.is_duplicate = String(params.isDuplicate)
+
+    const response = await api.get('/invoices/', { params: queryParams })
     return response.data
   },
 
@@ -108,8 +112,8 @@ export const statisticsApi = {
     endDate?: string
   ): Promise<OverviewStatistics> => {
     const params: Record<string, string> = {}
-    if (startDate) params.startDate = startDate
-    if (endDate) params.endDate = endDate
+    if (startDate) params.start_date = startDate
+    if (endDate) params.end_date = endDate
 
     const response = await api.get('/statistics/overview', { params })
     return response.data
@@ -120,8 +124,8 @@ export const statisticsApi = {
     endDate?: string
   ): Promise<AccuracyStatisticsResponse> => {
     const params: Record<string, string> = {}
-    if (startDate) params.startDate = startDate
-    if (endDate) params.endDate = endDate
+    if (startDate) params.start_date = startDate
+    if (endDate) params.end_date = endDate
 
     const response = await api.get('/statistics/daily', { params })
     return response.data

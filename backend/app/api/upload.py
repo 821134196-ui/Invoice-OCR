@@ -86,11 +86,6 @@ async def get_task_status(
 ):
     invoice_service = InvoiceService(db)
     
-    stmt = invoice_service.db.execute(
-        "SELECT * FROM recognition_history WHERE task_id = :task_id",
-        {"task_id": task_id}
-    )
-    
     from app.models.invoice import RecognitionHistory
     from sqlalchemy import select
     

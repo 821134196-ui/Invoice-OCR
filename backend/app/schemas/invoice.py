@@ -1,17 +1,18 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional, List
+from typing import Optional, List, Annotated
 from uuid import UUID
-from pydantic import BaseModel, Field
-from pydantic import ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, PlainSerializer
 from pydantic.alias_generators import to_camel
+from functools import partial
 
+DecimalToFloat = Annotated[Decimal, PlainSerializer(float, return_type=float)]
 
 class CamelCaseBaseModel(BaseModel):
     model_config = ConfigDict(
         alias_generator=to_camel,
         populate_by_name=True,
-        from_attributes=True
+        from_attributes=True,
     )
 
 
@@ -20,11 +21,11 @@ class InvoiceItemBase(CamelCaseBaseModel):
     item_name: Optional[str] = Field(None, description="商品名称")
     specification: Optional[str] = Field(None, description="规格型号")
     unit: Optional[str] = Field(None, description="单位")
-    quantity: Optional[Decimal] = Field(None, description="数量")
-    unit_price: Optional[Decimal] = Field(None, description="单价")
-    amount: Decimal = Field(..., description="金额")
-    tax_rate: Optional[Decimal] = Field(None, description="税率")
-    tax_amount: Decimal = Field(..., description="税额")
+    quantity: Optional[DecimalToFloat] = Field(None, description="数量")
+    unit_price: Optional[DecimalToFloat] = Field(None, description="单价")
+    amount: DecimalToFloat = Field(..., description="金额")
+    tax_rate: Optional[DecimalToFloat] = Field(None, description="税率")
+    tax_amount: DecimalToFloat = Field(..., description="税额")
     item_bbox: Optional[str] = Field(None, description="字段在图像中的位置")
 
 
@@ -37,11 +38,11 @@ class InvoiceItemUpdate(CamelCaseBaseModel):
     item_name: Optional[str] = None
     specification: Optional[str] = None
     unit: Optional[str] = None
-    quantity: Optional[Decimal] = None
-    unit_price: Optional[Decimal] = None
-    amount: Optional[Decimal] = None
-    tax_rate: Optional[Decimal] = None
-    tax_amount: Optional[Decimal] = None
+    quantity: Optional[DecimalToFloat] = None
+    unit_price: Optional[DecimalToFloat] = None
+    amount: Optional[DecimalToFloat] = None
+    tax_rate: Optional[DecimalToFloat] = None
+    tax_amount: Optional[DecimalToFloat] = None
 
 
 class InvoiceItem(InvoiceItemBase):
@@ -66,10 +67,10 @@ class InvoiceBase(CamelCaseBaseModel):
     seller_address_phone: Optional[str] = Field(None, description="销售方地址电话")
     seller_bank_account: Optional[str] = Field(None, description="销售方开户行及账号")
     
-    amount: Optional[Decimal] = Field(None, description="不含税金额")
-    tax_amount: Optional[Decimal] = Field(None, description="税额")
-    total_amount: Optional[Decimal] = Field(None, description="价税合计")
-    tax_rate: Optional[Decimal] = Field(None, description="税率")
+    amount: Optional[DecimalToFloat] = Field(None, description="不含税金额")
+    tax_amount: Optional[DecimalToFloat] = Field(None, description="税额")
+    total_amount: Optional[DecimalToFloat] = Field(None, description="价税合计")
+    tax_rate: Optional[DecimalToFloat] = Field(None, description="税率")
     
     invoice_type: Optional[str] = Field(None, description="发票类型")
     invoice_category: Optional[str] = Field(None, description="发票种类")
@@ -97,7 +98,7 @@ class Invoice(InvoiceBase):
     is_verified: bool = False
     verification_status: Optional[str] = None
     
-    recognition_accuracy: Optional[Decimal] = None
+    recognition_accuracy: Optional[DecimalToFloat] = None
     recognition_time_ms: Optional[int] = None
     
     created_at: datetime

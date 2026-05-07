@@ -151,15 +151,15 @@ class RecognitionStatistic(Base):
     
     @property
     def average_accuracy(self) -> float:
-        if self.total_fields == 0:
+        if not self.total_fields:
             return 0.0
-        return round(self.correct_fields / self.total_fields * 100, 2)
+        return round((self.correct_fields or 0) / self.total_fields * 100, 2)
     
     @property
     def average_recognition_time_ms(self) -> float:
-        if self.total_recognitions == 0:
+        if not self.total_recognitions:
             return 0.0
-        return round(self.total_recognition_time_ms / self.total_recognitions, 2)
+        return round((self.total_recognition_time_ms or 0) / self.total_recognitions, 2)
     
     def __repr__(self):
         return f"<RecognitionStatistic(id={self.id}, date={self.statistic_date})>"

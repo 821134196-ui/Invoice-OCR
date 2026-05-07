@@ -30,17 +30,28 @@
   z-index: 1000;
   background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%) !important;
   border-right: none !important;
+  overflow: hidden;
+}
+
+.app-sider .ant-layout-sider-children {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .app-sider .ant-menu {
   background: transparent !important;
   border-right: none !important;
+  padding: 4px 0;
 }
 
 .app-sider .ant-menu-item {
-  margin: 8px 12px !important;
+  margin: 4px 8px !important;
   border-radius: 10px !important;
   transition: all 0.3s ease;
+  overflow: hidden;
+  height: 44px !important;
+  line-height: 44px !important;
 }
 
 .app-sider .ant-menu-item:hover {
@@ -57,6 +68,13 @@
   color: #fff !important;
 }
 
+.app-sider .ant-menu-item .anticon + span,
+.app-sider .ant-menu-item .anticon + a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .app-header {
   padding: 0 32px;
   background: rgba(255, 255, 255, 0.9);
@@ -67,7 +85,6 @@
   position: sticky;
   top: 0;
   z-index: 999;
-  margin-left: 200px;
   height: 72px;
   border-bottom: 1px solid var(--border-color);
 }
@@ -84,10 +101,27 @@
 }
 
 .app-content {
-  margin-left: 200px;
   padding: 28px;
   background: transparent;
   min-height: calc(100vh - 72px);
+}
+
+.sider-trigger {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 0.3s ease;
+}
+
+.sider-trigger:hover {
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .logo {
