@@ -1,0 +1,130 @@
+.upload-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.upload-card {
+  border-radius: 8px;
+}
+
+.upload-card .ant-card-head {
+  border-radius: 8px 8px 0 0;
+}
+
+.progress-card {
+  margin-bottom: 16px;
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+
+.progress-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.skeleton-card {
+  background: #fafafa;
+}
+
+.upload-card .ant-card-head-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.batch-actions {
+  margin-bottom: 16px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.export-button {
+  margin-left: auto;
+}
+
+.status-tag-success {
+  background: #f6ffed;
+  border: 1px solid #b7eb8f;
+  color: #52c41a;
+}
+
+.status-tag-failed {
+  background: #fff2f0;
+  border: 1px solid #ffccc7;
+  color: #ff4d4f;
+}
+
+.status-tag-processing {
+  background: linear-gradient(135deg, #fff5eb 0%, #fffaf5 100%);
+  border: 1px solid #ffaa5c;
+  color: #ff7a18;
+}
+
+.status-tag-pending {
+  background: #fafafa;
+  border: 1px solid #d9d9d9;
+  color: #666;
+}
+
+.duplicate-tag {
+  background: linear-gradient(135deg, #fffbe6 0%, #fff8e6 100%);
+  border: 1px solid #ffe58f;
+  color: #ff7a18;
+}
+
+.ant-descriptions-item-label {
+  font-weight: 500;
+  color: #666;
+}
+
+.ant-descriptions-item-content {
+  color: #333;
+}
+
+.ant-table-thead > tr > th {
+  background: #fafafa;
+  font-weight: 600;
+}
+
+.ant-modal-content {
+  border-radius: 8px;
+}
+
+.ant-modal-header {
+  border-radius: 8px 8px 0 0;
+}
+
+.ant-form-item-label > label {
+  font-weight: 500;
+}
+
+.image-preview {
+  max-width: 100%;
+  max-height: 300px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  cursor: pointer;
+  display: block;
+  margin: 0 auto;
+}
+
+.image-preview:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 768px) {
+  .upload-page {
+    gap: 16px;
+  }
+
+  .progress-card .ant-card-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .progress-card .ant-card-extra {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
