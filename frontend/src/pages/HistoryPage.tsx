@@ -116,6 +116,8 @@ export default function HistoryPage() {
     setSelectedInvoices(selectedRows)
   }
 
+  const [exportFormat, setExportFormat] = useState<string>('excel')
+
   const handleExport = async () => {
     if (selectedInvoices.length === 0) {
       message.warning('请先选择要导出的发票')
@@ -128,6 +130,7 @@ export default function HistoryPage() {
         <Select
           defaultValue="excel"
           style={{ width: 200 }}
+          onChange={(value) => setExportFormat(value)}
           options={[
             { value: 'excel', label: 'Excel (.xlsx)' },
             { value: 'csv', label: 'CSV (.csv)' },
@@ -137,16 +140,15 @@ export default function HistoryPage() {
       ),
       onOk: async () => {
         try {
-          const format = 'excel'
           const blob = await exportApi.exportInvoices({
             invoiceIds: selectedInvoices.map((i) => i.id),
-            format: format as any,
+            format: exportFormat as any,
           })
 
           const url = URL.createObjectURL(blob)
           const a = document.createElement('a')
           a.href = url
-          a.download = `invoices_${dayjs().format('YYYYMMDD_HHmmss')}.${format === 'excel' ? 'xlsx' : format}`
+          a.download = `invoices_${dayjs().format('YYYYMMDD_HHmmss')}.${exportFormat === 'excel' ? 'xlsx' : exportFormat}`
           document.body.appendChild(a)
           a.click()
           document.body.removeChild(a)
@@ -204,7 +206,7 @@ export default function HistoryPage() {
       key: 'totalAmount',
       width: 120,
       align: 'right' as const,
-      render: (amount: number) => `¥${amount?.toFixed(2) || '0.00'}`,
+      render: (amount: number) => `¥${Number(amount || 0).toFixed(2)}`,
     },
     {
       title: '识别准确率',
@@ -212,9 +214,9 @@ export default function HistoryPage() {
       key: 'recognitionAccuracy',
       width: 100,
       render: (accuracy: number) =>
-        accuracy !== undefined ? (
-          <Tag color={accuracy >= 90 ? 'success' : accuracy >= 70 ? 'warning' : 'error'}>
-            {accuracy.toFixed(1)}%
+        accuracy != null && accuracy !== undefined ? (
+          <Tag color={Number(accuracy) >= 90 ? 'success' : Number(accuracy) >= 70 ? 'warning' : 'error'}>
+            {Number(accuracy).toFixed(1)}%
           </Tag>
         ) : (
           '-'
@@ -397,13 +399,13 @@ export default function HistoryPage() {
                 {previewInvoice.sellerTaxNumber || '-'}
               </Descriptions.Item>
               <Descriptions.Item label="不含税金额" span={2}>
-                ¥{previewInvoice.amount?.toFixed(2) || '0.00'}
+                ¥{Number(previewInvoice.amount || 0).toFixed(2)}
               </Descriptions.Item>
               <Descriptions.Item label="税额">
-                ¥{previewInvoice.taxAmount?.toFixed(2) || '0.00'}
+                ¥{Number(previewInvoice.taxAmount || 0).toFixed(2)}
               </Descriptions.Item>
               <Descriptions.Item label="价税合计">
-                ¥{previewInvoice.totalAmount?.toFixed(2) || '0.00'}
+                ¥{Number(previewInvoice.totalAmount || 0).toFixed(2)}
               </Descriptions.Item>
               <Descriptions.Item label="税率">
                 {previewInvoice.taxRate ? `${previewInvoice.taxRate}%` : '-'}
@@ -412,13 +414,13 @@ export default function HistoryPage() {
                 {previewInvoice.remark || '-'}
               </Descriptions.Item>
               <Descriptions.Item label="识别准确率">
-                {previewInvoice.recognitionAccuracy
-                  ? `${previewInvoice.recognitionAccuracy.toFixed(1)}%`
+                {previewInvoice.recognitionAccuracy != null
+                  ? `${Number(previewInvoice.recognitionAccuracy).toFixed(1)}%`
                   : '-'}
               </Descriptions.Item>
               <Descriptions.Item label="识别耗时">
                 {previewInvoice.recognitionTimeMs
-                  ? `${(previewInvoice.recognitionTimeMs / 1000).toFixed(1)}秒`
+                  ? `${(Number(previewInvoice.recognitionTimeMs) / 1000).toFixed(1)}秒`
                   : '-'}
               </Descriptions.Item>
               <Descriptions.Item label="创建时间">

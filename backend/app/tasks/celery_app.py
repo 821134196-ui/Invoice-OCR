@@ -23,6 +23,7 @@ celery_app.conf.update(
     task_routes={
         "app.tasks.ocr_tasks.*": {"queue": "ocr"},
     },
+    task_always_eager=os.environ.get("CELERY_TASK_ALWAYS_EAGER", "0") == "1",
 )
 
 celery_app.autodiscover_tasks(["app.tasks"])

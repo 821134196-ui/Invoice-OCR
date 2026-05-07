@@ -44,6 +44,9 @@ function App() {
         collapsed={collapsed}
         onCollapse={setCollapsed}
         className="app-sider"
+        width={200}
+        collapsedWidth={80}
+        trigger={null}
       >
         <div className="logo">
           <FileSearchOutlined className="logo-icon" />
@@ -55,12 +58,15 @@ function App() {
           selectedKeys={[location.pathname]}
           items={menuItems}
         />
+        <div className="sider-trigger" onClick={() => setCollapsed(!collapsed)}>
+          {collapsed ? <span style={{ color: 'rgba(255,255,255,0.65)', fontSize: 18 }}>»</span> : <span style={{ color: 'rgba(255,255,255,0.65)', fontSize: 18 }}>«</span>}
+        </div>
       </Sider>
-      <Layout>
-        <Header className="app-header">
+      <Layout style={{ marginLeft: collapsed ? 80 : 200, transition: 'margin-left 0.2s' }}>
+        <Header className="app-header" style={{ marginLeft: 0 }}>
           <h1>发票智能识别管理系统</h1>
         </Header>
-        <Content className="app-content">
+        <Content className="app-content" style={{ marginLeft: 0 }}>
           <Routes>
             <Route path="/" element={<UploadPage />} />
             <Route path="/history" element={<HistoryPage />} />

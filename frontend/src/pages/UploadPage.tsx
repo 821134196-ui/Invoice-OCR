@@ -36,7 +36,7 @@ import {
 } from '@ant-design/icons'
 import type { FileUploadItem } from '@/types'
 import { useUploadStore, useInvoiceStore } from '@/store'
-import { uploadApi, exportApi } from '@/api'
+import { uploadApi, exportApi, invoiceApi } from '@/api'
 import dayjs from 'dayjs'
 import './UploadPage.css'
 
@@ -281,10 +281,31 @@ export default function UploadPage() {
     setIsEditModalOpen(true)
   }
 
+  const [exportFormat, setExportFormat] = useState<string>('excel')
+
   const handleEditSubmit = async (values: any) => {
     if (!editingItem?.invoice) return
 
     try {
+      if (editingItem.invoice.id) {
+        const updatedData = {
+          invoiceCode: values.invoiceCode,
+          invoiceNumber: values.invoiceNumber,
+          invoiceDate: values.invoiceDate?.toISOString(),
+          buyerName: values.buyerName,
+          buyerTaxNumber: values.buyerTaxNumber,
+          sellerName: values.sellerName,
+          sellerTaxNumber: values.sellerTaxNumber,
+          amount: values.amount,
+          taxAmount: values.taxAmount,
+          totalAmount: values.totalAmount,
+          taxRate: values.taxRate,
+          remark: values.remark,
+          isVerified: true,
+        }
+        await invoiceApi.updateInvoice(editingItem.invoice.id, updatedData)
+      }
+
       const updatedInvoice = {
         ...editingItem.invoice,
         invoiceCode: values.invoiceCode,
@@ -327,7 +348,11 @@ export default function UploadPage() {
     Modal.confirm({
       title: '导出选择',
       content: (
-        <Radio.Group defaultValue="excel" buttonStyle="solid">
+        <Radio.Group
+          defaultValue="excel"
+          onChange={(e) => setExportFormat(e.target.value)}
+          buttonStyle="solid"
+        >
           <Radio.Button value="excel">Excel</Radio.Button>
           <Radio.Button value="csv">CSV</Radio.Button>
           <Radio.Button value="json">JSON</Radio.Button>
@@ -335,16 +360,15 @@ export default function UploadPage() {
       ),
       onOk: async () => {
         try {
-          const format = 'excel'
           const blob = await exportApi.exportInvoices({
             invoiceIds: selectedInvoices.map((i) => i.id),
-            format: format as any,
+            format: exportFormat as any,
           })
 
           const url = URL.createObjectURL(blob)
           const a = document.createElement('a')
           a.href = url
-          a.download = `invoices_${dayjs().format('YYYYMMDD_HHmmss')}.${format === 'excel' ? 'xlsx' : format}`
+          a.download = `invoices_${dayjs().format('YYYYMMDD_HHmmss')}.${exportFormat === 'excel' ? 'xlsx' : exportFormat}`
           document.body.appendChild(a)
           a.click()
           document.body.removeChild(a)
@@ -454,11 +478,11 @@ export default function UploadPage() {
                   {item.invoice?.isDuplicate && (
                     <Tag color="warning">重复发票</Tag>
                   )}
-                  {item.invoice?.recognitionAccuracy && (
-                    <Tag>准确率: {item.invoice.recognitionAccuracy.toFixed(1)}%</Tag>
+                  {item.invoice?.recognitionAccuracy != null && (
+                    <Tag>准确率: {Number(item.invoice.recognitionAccuracy).toFixed(1)}%</Tag>
                   )}
-                  {item.recognitionTimeMs && (
-                    <Tag>耗时: {(item.recognitionTimeMs / 1000).toFixed(1)}s</Tag>
+                  {item.recognitionTimeMs != null && (
+                    <Tag>耗时: {(Number(item.recognitionTimeMs) / 1000).toFixed(1)}s</Tag>
                   )}
                 </Space>
               }
@@ -527,7 +551,7 @@ export default function UploadPage() {
                         : '-'}
                     </Descriptions.Item>
                     <Descriptions.Item label="价税合计">
-                      ¥{item.invoice.totalAmount?.toFixed(2) || '0.00'}
+                      ¥{Number(item.invoice.totalAmount || 0).toFixed(2)}
                     </Descriptions.Item>
                     <Descriptions.Item label="销售方">
                       {item.invoice.sellerName || '-'}
@@ -539,7 +563,7 @@ export default function UploadPage() {
                       {item.invoice.buyerName || '-'}
                     </Descriptions.Item>
                     <Descriptions.Item label="税额">
-                      ¥{item.invoice.taxAmount?.toFixed(2) || '0.00'}
+                      ¥{Number(item.invoice.taxAmount || 0).toFixed(2)}
                     </Descriptions.Item>
                   </Descriptions>
 
@@ -717,13 +741,13 @@ export default function UploadPage() {
                 {previewInvoice.sellerTaxNumber || '-'}
               </Descriptions.Item>
               <Descriptions.Item label="不含税金额" span={2}>
-                ¥{previewInvoice.amount?.toFixed(2) || '0.00'}
+                ¥{Number(previewInvoice.amount || 0).toFixed(2)}
               </Descriptions.Item>
               <Descriptions.Item label="税额">
-                ¥{previewInvoice.taxAmount?.toFixed(2) || '0.00'}
+                ¥{Number(previewInvoice.taxAmount || 0).toFixed(2)}
               </Descriptions.Item>
               <Descriptions.Item label="价税合计">
-                ¥{previewInvoice.totalAmount?.toFixed(2) || '0.00'}
+                ¥{Number(previewInvoice.totalAmount || 0).toFixed(2)}
               </Descriptions.Item>
               <Descriptions.Item label="税率">
                 {previewInvoice.taxRate ? `${previewInvoice.taxRate}%` : '-'}

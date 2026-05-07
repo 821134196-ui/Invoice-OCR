@@ -86,6 +86,10 @@ class InvoiceService:
         
         await self.db.commit()
         await self.db.refresh(invoice)
+
+        if is_duplicate:
+            await self._increment_duplicate_statistic()
+
         return invoice
     
     async def get_invoice_by_id(self, invoice_id: UUID) -> Optional[Invoice]:
@@ -213,6 +217,32 @@ class InvoiceService:
         
         return history
     
+    async def _increment_duplicate_statistic(self):
+        today = date.today()
+        today_datetime = datetime.combine(today, datetime.min.time())
+        
+        stmt = select(RecognitionStatistic).where(
+            RecognitionStatistic.statistic_date == today_datetime
+        )
+        result = await self.db.execute(stmt)
+        statistic = result.scalar_one_or_none()
+        
+        if not statistic:
+            statistic = RecognitionStatistic(
+                statistic_date=today_datetime,
+                total_recognitions=0,
+                successful_recognitions=0,
+                failed_recognitions=0,
+                total_fields=0,
+                correct_fields=0,
+                total_recognition_time_ms=0,
+                duplicates_found=0,
+            )
+            self.db.add(statistic)
+        
+        statistic.duplicates_found = (statistic.duplicates_found or 0) + 1
+        await self.db.commit()
+
     async def _update_daily_statistics(
         self,
         status: str,
@@ -229,20 +259,29 @@ class InvoiceService:
         statistic = result.scalar_one_or_none()
         
         if not statistic:
-            statistic = RecognitionStatistic(statistic_date=today_datetime)
+            statistic = RecognitionStatistic(
+                statistic_date=today_datetime,
+                total_recognitions=0,
+                successful_recognitions=0,
+                failed_recognitions=0,
+                total_fields=0,
+                correct_fields=0,
+                total_recognition_time_ms=0,
+                duplicates_found=0,
+            )
             self.db.add(statistic)
         
-        statistic.total_recognitions += 1
+        statistic.total_recognitions = (statistic.total_recognitions or 0) + 1
         
         if status == "SUCCESS":
-            statistic.successful_recognitions += 1
+            statistic.successful_recognitions = (statistic.successful_recognitions or 0) + 1
             if recognition_time_ms:
-                statistic.total_recognition_time_ms += recognition_time_ms
+                statistic.total_recognition_time_ms = (statistic.total_recognition_time_ms or 0) + recognition_time_ms
             if accuracy:
-                statistic.total_fields += 10
-                statistic.correct_fields += int(accuracy * 10 / 100)
+                statistic.total_fields = (statistic.total_fields or 0) + 10
+                statistic.correct_fields = (statistic.correct_fields or 0) + int(accuracy * 10 / 100)
         else:
-            statistic.failed_recognitions += 1
+            statistic.failed_recognitions = (statistic.failed_recognitions or 0) + 1
         
         await self.db.commit()
     

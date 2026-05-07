@@ -25,22 +25,12 @@ a {
   text-decoration: none;
 }
 
-.ant-layout-sider-collapsed + .ant-layout .app-content {
-  margin-left: 80px;
-}
-
-.ant-layout-sider-collapsed + .ant-layout .app-header {
-  margin-left: 80px;
-}
-
 @media (max-width: 768px) {
   .ant-layout-sider {
     display: none;
   }
 
-  .ant-layout-sider-collapsed + .ant-layout .app-content,
   .app-content,
-  .ant-layout-sider-collapsed + .ant-layout .app-header,
   .app-header {
     margin-left: 0 !important;
   }

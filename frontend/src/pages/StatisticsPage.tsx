@@ -176,7 +176,7 @@ export default function StatisticsPage() {
       title: '平均耗时',
       dataIndex: '平均耗时',
       key: 'time',
-      render: (v: number) => `${v?.toFixed(2)}秒`,
+      render: (v: number) => `${Number(v || 0).toFixed(2)}秒`,
     },
   ]
 
@@ -203,7 +203,7 @@ export default function StatisticsPage() {
 
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col xs={12} sm={12} md={6}>
-          <Card loading={overviewLoading}>
+          <Card className="stat-card" loading={overviewLoading}>
             <Statistic
               title="识别总量"
               value={overviewData?.totalRecognitions || 0}
@@ -213,7 +213,7 @@ export default function StatisticsPage() {
           </Card>
         </Col>
         <Col xs={12} sm={12} md={6}>
-          <Card loading={overviewLoading}>
+          <Card className="stat-card" loading={overviewLoading}>
             <Statistic
               title="成功识别"
               value={overviewData?.successfulRecognitions || 0}
@@ -223,7 +223,7 @@ export default function StatisticsPage() {
           </Card>
         </Col>
         <Col xs={12} sm={12} md={6}>
-          <Card loading={overviewLoading}>
+          <Card className="stat-card" loading={overviewLoading}>
             <Statistic
               title="失败识别"
               value={overviewData?.failedRecognitions || 0}
@@ -233,7 +233,7 @@ export default function StatisticsPage() {
           </Card>
         </Col>
         <Col xs={12} sm={12} md={6}>
-          <Card loading={overviewLoading}>
+          <Card className="stat-card" loading={overviewLoading}>
             <Statistic
               title="重复发票"
               value={overviewData?.duplicatesFound || 0}
@@ -246,7 +246,7 @@ export default function StatisticsPage() {
 
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col xs={24} sm={24} md={12}>
-          <Card loading={overviewLoading}>
+          <Card className="stat-card" loading={overviewLoading}>
             <Statistic
               title="平均准确率"
               value={overviewData?.averageAccuracy || 0}
@@ -258,14 +258,14 @@ export default function StatisticsPage() {
           </Card>
         </Col>
         <Col xs={24} sm={24} md={12}>
-          <Card loading={overviewLoading}>
+          <Card className="stat-card" loading={overviewLoading}>
             <Statistic
               title="平均识别耗时"
               value={overviewData?.averageRecognitionTimeMs || 0}
               suffix="毫秒"
               prefix={<ClockCircleOutlined />}
               valueStyle={{ color: '#13c2c2' }}
-              formatter={(value) => `${((value as number) / 1000).toFixed(2)}秒`}
+              formatter={(value) => `${((Number(value) || 0) / 1000).toFixed(2)}秒`}
             />
           </Card>
         </Col>
@@ -342,19 +342,34 @@ export default function StatisticsPage() {
                   data={pieData}
                   cx="50%"
                   cy="50%"
-                  labelLine={false}
-                  label={({ name, percent }) =>
-                    `${name} ${(percent * 100).toFixed(0)}%`
-                  }
-                  outerRadius={100}
+                  labelLine={true}
+                  label={({ name, percent, x, y }) => {
+                    const offsetX = x > 200 ? 12 : -12
+                    return (
+                      <text
+                        x={x + offsetX}
+                        y={y}
+                        fill="#333"
+                        textAnchor={x > 200 ? 'start' : 'end'}
+                        dominantBaseline="central"
+                        fontSize={13}
+                      >
+                        {name} {(percent * 100).toFixed(0)}%
+                      </text>
+                    )
+                  }}
+                  outerRadius={90}
+                  innerRadius={40}
                   fill="#8884d8"
                   dataKey="value"
+                  paddingAngle={2}
                 >
                   {pieData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
                 <Tooltip />
+                <Legend />
               </PieChart>
             </ResponsiveContainer>
           </Card>

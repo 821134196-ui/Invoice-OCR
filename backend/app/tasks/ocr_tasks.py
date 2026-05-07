@@ -1,5 +1,6 @@
 import io
 import time
+import asyncio
 from datetime import datetime
 from decimal import Decimal
 from typing import Dict, List, Optional, Any
@@ -167,7 +168,7 @@ def process_pdf_to_images(file_content: bytes) -> List[bytes]:
     return images if images else [file_content]
 
 
-@shared_task(bind=True, name="app.tasks.ocr_tasks.process_invoice_ocr")
+@celery_app.task(bind=True, name="app.tasks.ocr_tasks.process_invoice_ocr", queue="ocr")
 def process_invoice_ocr(
     self,
     file_id: str,
@@ -252,7 +253,6 @@ def _save_invoice_to_database(
     recognition_time_ms: int,
     task_id: str
 ) -> UUID:
-    import asyncio
     from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
     from app.core.config import settings
     from app.models.invoice import Invoice, InvoiceItem
@@ -331,13 +331,25 @@ def _save_invoice_to_database(
                 accuracy=Decimal(str(accuracy))
             )
             
+            await engine.dispose()
+            
             return invoice.id
     
-    return asyncio.run(_save())
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
+    
+    if loop and loop.is_running():
+        import concurrent.futures
+        with concurrent.futures.ThreadPoolExecutor() as pool:
+            future = pool.submit(asyncio.run, _save())
+            return future.result()
+    else:
+        return asyncio.run(_save())
 
 
 def _update_history_on_error(task_id: str, error_message: str):
-    import asyncio
     from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
     from app.core.config import settings
     from app.services.invoice_service import InvoiceService
@@ -360,5 +372,18 @@ def _update_history_on_error(task_id: str, error_message: str):
                 status="FAILED",
                 error_message=error_message
             )
+        
+        await engine.dispose()
     
-    asyncio.run(_update())
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
+    
+    if loop and loop.is_running():
+        import concurrent.futures
+        with concurrent.futures.ThreadPoolExecutor() as pool:
+            future = pool.submit(asyncio.run, _update())
+            future.result()
+    else:
+        asyncio.run(_update())
