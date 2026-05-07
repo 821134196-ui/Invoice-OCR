@@ -25,7 +25,7 @@ celery_app.conf.update(
     },
 )
 
-celery_app.autodiscover_tasks(["app.tasks"])
+from app.tasks import ocr_tasks
 
 if __name__ == "__main__":
     celery_app.start()

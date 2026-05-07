@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime
 from decimal import Decimal
+from typing import Optional
 from sqlalchemy import String, DateTime, Numeric, ForeignKey, Text, Boolean, Index
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -12,9 +13,9 @@ class Invoice(Base):
     
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     
-    invoice_code: Mapped[str] = mapped_column(String(20), nullable=False)
-    invoice_number: Mapped[str] = mapped_column(String(20), nullable=False)
-    invoice_date: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    invoice_code: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+    invoice_number: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+    invoice_date: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     
     buyer_name: Mapped[str] = mapped_column(String(200), nullable=True)
     buyer_tax_number: Mapped[str] = mapped_column(String(50), nullable=True)

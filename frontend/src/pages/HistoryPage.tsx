@@ -122,12 +122,15 @@ export default function HistoryPage() {
       return
     }
 
+    let selectedFormat = 'excel'
+    
     Modal.confirm({
       title: '选择导出格式',
       content: (
         <Select
           defaultValue="excel"
           style={{ width: 200 }}
+          onChange={(value) => { selectedFormat = value }}
           options={[
             { value: 'excel', label: 'Excel (.xlsx)' },
             { value: 'csv', label: 'CSV (.csv)' },
@@ -137,16 +140,15 @@ export default function HistoryPage() {
       ),
       onOk: async () => {
         try {
-          const format = 'excel'
           const blob = await exportApi.exportInvoices({
             invoiceIds: selectedInvoices.map((i) => i.id),
-            format: format as any,
+            format: selectedFormat as any,
           })
 
           const url = URL.createObjectURL(blob)
           const a = document.createElement('a')
           a.href = url
-          a.download = `invoices_${dayjs().format('YYYYMMDD_HHmmss')}.${format === 'excel' ? 'xlsx' : format}`
+          a.download = `invoices_${dayjs().format('YYYYMMDD_HHmmss')}.${selectedFormat === 'excel' ? 'xlsx' : selectedFormat}`
           document.body.appendChild(a)
           a.click()
           document.body.removeChild(a)

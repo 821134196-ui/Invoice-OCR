@@ -324,10 +324,16 @@ export default function UploadPage() {
       return
     }
 
+    let selectedFormat = 'excel'
+    
     Modal.confirm({
       title: '导出选择',
       content: (
-        <Radio.Group defaultValue="excel" buttonStyle="solid">
+        <Radio.Group 
+          defaultValue="excel" 
+          buttonStyle="solid"
+          onChange={(e) => { selectedFormat = e.target.value }}
+        >
           <Radio.Button value="excel">Excel</Radio.Button>
           <Radio.Button value="csv">CSV</Radio.Button>
           <Radio.Button value="json">JSON</Radio.Button>
@@ -335,16 +341,15 @@ export default function UploadPage() {
       ),
       onOk: async () => {
         try {
-          const format = 'excel'
           const blob = await exportApi.exportInvoices({
             invoiceIds: selectedInvoices.map((i) => i.id),
-            format: format as any,
+            format: selectedFormat as any,
           })
 
           const url = URL.createObjectURL(blob)
           const a = document.createElement('a')
           a.href = url
-          a.download = `invoices_${dayjs().format('YYYYMMDD_HHmmss')}.${format === 'excel' ? 'xlsx' : format}`
+          a.download = `invoices_${dayjs().format('YYYYMMDD_HHmmss')}.${selectedFormat === 'excel' ? 'xlsx' : selectedFormat}`
           document.body.appendChild(a)
           a.click()
           document.body.removeChild(a)
